@@ -267,3 +267,63 @@ Per the `/ponytail` and `/ponytail-review` guidelines:
 - Minimal external dependencies: React, Lucide-React, Recharts, Tailwind CSS.
 - In-memory database persistence with localStorage fallback handles the prototype without demanding an external PostgreSQL container setup while strictly mirroring PostgreSQL/Supabase schema design.
 - Documented deferrals are marked with `shortcut: <ceiling>, <upgrade path>` in the source code.
+
+---
+
+## 8. Python Full-Stack Implementation (Reflex + SQLModel + SQLite)
+
+In addition to the React/TypeScript frontend, the system is fully implemented in Python using **Reflex 0.9.5** and **SQLModel**, creating a clean two-tier architecture where backend logic, database tables, and state transactions are cleanly decoupled from the UI layer.
+
+### 8.1 Package Architecture
+
+```text
+shreayaDB/
+├── rxconfig.py                     # Reflex configuration (app_name, db_url)
+├── inventory.db                    # SQLite persistent relational database
+├── inventory_db/                   # Python application package
+│   ├── __init__.py
+│   ├── inventory_db.py             # Main Reflex entry point & routing
+│   ├── backend/                    # Dedicated Python Backend Layer
+│   │   ├── __init__.py
+│   │   ├── models.py               # SQLModel entity definitions (8 tables)
+│   │   ├── database.py             # Engine, seeder, schema introspection
+│   │   ├── seed_data.py            # Enterprise seed data tuples (165 records)
+│   │   ├── forecasting.py          # Moving-average forecasting engine
+│   │   └── reorder.py              # Priority & reorder calculation engine
+│   ├── state/                      # Reactive Application State Layer
+│   │   ├── __init__.py
+│   │   └── state.py                # AppState (CRUD, stock guards, transactions)
+│   └── frontend/                   # Component-Driven UI Layer
+│       ├── __init__.py
+│       ├── styles.py               # Enterprise Dark Theme constants
+│       ├── layout.py               # Sidebar, Header, Global Toast notifications
+│       └── views/                  # 11 Dedicated Functional Views
+│           ├── __init__.py
+│           ├── dashboard.py        # Module 1: Dashboard with 8 KPI cards & alerts
+│           ├── products.py         # Module 2: Products catalog & add modal
+│           ├── inventory.py        # Module 3: Active balances & stock operations
+│           ├── sales.py            # Module 4: Sales ledger & atomic billing
+│           ├── forecasting.py      # Module 5: Moving-average forecasting
+│           ├── reorder.py          # Module 6: Restock priority recommendations
+│           ├── purchase_orders.py  # Module 7: PO lifecycle & intake
+│           ├── suppliers.py        # Module 8: Supplier directory & CRUD
+│           ├── reports.py          # Module 9: Reports & print export
+│           ├── database_explorer.py# Module 10: Visual ERD & schema inspector
+│           └── settings.py         # Module 11: DB reset & system config
+```
+
+### 8.2 Execution Instructions
+
+- **Run Python Reflex Prototype:**
+  ```powershell
+  # From project root:
+  reflex run
+  # Accessible at: http://localhost:3000 (Backend API on http://localhost:8000)
+  ```
+
+- **Run React / TypeScript Prototype:**
+  ```powershell
+  npm run dev
+  # Accessible at: http://localhost:5173
+  ```
+
