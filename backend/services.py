@@ -77,8 +77,10 @@ class InventoryBackendService:
         notes: str = "",
         user: str = "Admin",
     ) -> Dict[str, Any]:
-        if quantity <= 0:
+        if op_type != "MANUAL_ADJUSTMENT" and quantity <= 0:
             return {"success": False, "error": "Quantity must be greater than zero."}
+        if op_type == "MANUAL_ADJUSTMENT" and quantity == 0:
+            return {"success": False, "error": "Adjustment delta cannot be zero."}
 
         with Session(engine) as session:
             inv = session.exec(select(Inventory).where(Inventory.product_id == product_id)).first()
@@ -87,13 +89,18 @@ class InventoryBackendService:
                 return {"success": False, "error": f"Product {product_id} not found."}
 
             old_stock = inv.current_stock
-            if op_type in ["STOCK_OUT", "USAGE"]:
+            if op_type in ["STOCK_OUT", "USAGE", "SALE_DEDUCTION"]:
                 if old_stock < quantity:
                     return {"success": False, "error": f"Insufficient stock. Available: {old_stock}, Requested: {quantity}."}
                 new_stock = old_stock - quantity
                 delta_qty = -quantity
-            elif op_type in ["STOCK_IN", "RETURN"]:
+            elif op_type in ["STOCK_IN", "RETURN", "PO_RECEIPT"]:
                 new_stock = old_stock + quantity
+                delta_qty = quantity
+            elif op_type == "MANUAL_ADJUSTMENT":
+                new_stock = old_stock + quantity
+                if new_stock < 0:
+                    return {"success": False, "error": "Adjustment would produce negative stock."}
                 delta_qty = quantity
             elif op_type == "ADJUSTMENT":
                 new_stock = quantity
@@ -101,8 +108,9 @@ class InventoryBackendService:
             else:
                 return {"success": False, "error": f"Invalid operation type: {op_type}"}
 
+            now_iso = datetime.utcnow().isoformat()
             inv.current_stock = new_stock
-            inv.last_updated = datetime.now()
+            inv.last_updated = now_iso
             session.add(inv)
 
             txn = InventoryTransaction(
@@ -113,7 +121,7 @@ class InventoryBackendService:
                 reason=reason or f"Manual {op_type}",
                 notes=notes,
                 user=user,
-                transaction_date=datetime.now(),
+                transaction_date=now_iso,
             )
             session.add(txn)
             session.commit()
@@ -140,8 +148,9 @@ class InventoryBackendService:
             if inv.current_stock < quantity:
                 return {"success": False, "error": f"Insufficient stock! Available: {inv.current_stock}, Requested: {quantity}."}
 
+            now_iso = datetime.utcnow().isoformat()
             inv.current_stock -= quantity
-            inv.last_updated = datetime.now()
+            inv.last_updated = now_iso
             session.add(inv)
 
             total_amt = round(prod.unit_price * quantity, 2)
@@ -151,19 +160,19 @@ class InventoryBackendService:
                 quantity_sold=quantity,
                 unit_price=prod.unit_price,
                 total_amount=total_amt,
-                sale_date=datetime.now(),
+                sale_date=now_iso,
             )
             session.add(sale)
 
             txn = InventoryTransaction(
                 transaction_id=f"TXN-{uuid.uuid4().hex[:8].upper()}",
                 product_id=product_id,
-                transaction_type="STOCK_OUT",
+                transaction_type="SALE_DEDUCTION",
                 quantity=-quantity,
                 reason=f"Sale order {sale.sale_id}",
                 notes=f"Customer checkout. Total: ${total_amt:.2f}",
                 user="Sales Clerk",
-                transaction_date=datetime.now(),
+                transaction_date=now_iso,
             )
             session.add(txn)
             session.commit()

@@ -175,7 +175,7 @@ def purchase_orders_view() -> rx.Component:
                                         rx.fragment(),
                                     ),
                                     rx.cond(
-                                        po["status"] != "Received",
+                                        (po["status"] != "Received") & (po["status"] != "Cancelled"),
                                         rx.button("Cancel", size="1", variant="ghost", color=RED, on_click=lambda: AppState.update_po_status(po["po_id"], "Cancelled")),
                                         rx.fragment(),
                                     ),

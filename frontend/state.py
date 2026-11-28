@@ -23,6 +23,7 @@ from backend.database import (
 )
 from backend.forecasting import compute_forecast
 from backend.reorder import compute_reorder_recommendations
+from backend.services import InventoryBackendService
 
 
 class AppState(rx.State):
@@ -417,6 +418,7 @@ class AppState(rx.State):
                     "forecast_period": f.forecast_period,
                     "historical_period": f.historical_period,
                     "predicted_demand": f.predicted_demand,
+                    "historical_sales_sum": f.historical_sales_sum,
                     "daily_average": f.daily_average,
                     "confidence_score": f.confidence_score,
                     "generated_at": f.generated_at,
@@ -513,6 +515,35 @@ class AppState(rx.State):
         self.refresh_all_data()
         self.notify("Product Removed", f"Purged product {product_id} and related inventory balance.", "success")
 
+    @rx.var
+    def filtered_products(self) -> List[Dict[str, Any]]:
+        """Filter products by active category dropdown and global search query."""
+        q = self.global_search.strip().lower()
+        cat = self.product_category_filter
+        return [
+            p for p in self.products
+            if (cat == "ALL" or p["category"] == cat)
+            and (
+                not q
+                or q in p["product_id"].lower()
+                or q in p["product_name"].lower()
+                or q in p["category"].lower()
+                or q in p["supplier_name"].lower()
+            )
+        ]
+
+    @rx.var
+    def forecast_chart_data(self) -> List[Dict[str, Any]]:
+        """Chart series comparing historical sales vs predicted demand."""
+        return [
+            {
+                "name": f["product_id"] + " (" + f["forecast_period"] + ")",
+                "Historical Sales": f.get("historical_sales_sum", 0),
+                "Predicted Demand": f["predicted_demand"],
+            }
+            for f in self.forecasts[:8]
+        ]
+
     # ==========================================
     # INVENTORY OPERATIONS
     # ==========================================
@@ -522,52 +553,17 @@ class AppState(rx.State):
         op = self.stock_op_type
         reason = self.stock_op_reason.strip() or "Warehouse operation"
 
-        if op != "MANUAL_ADJUSTMENT" and qty <= 0:
-            self.notify("Validation Error", "Quantity must be greater than zero.", "error")
+        res = InventoryBackendService.execute_stock_operation(
+            product_id=p_id,
+            op_type=op,
+            quantity=qty,
+            reason=reason,
+            notes=self.stock_op_notes,
+            user="Administrator",
+        )
+        if not res["success"]:
+            self.notify("Stock Operation Rejected", res["error"], "error")
             return
-        if op == "MANUAL_ADJUSTMENT" and qty == 0:
-            self.notify("Validation Error", "Adjustment delta cannot be zero.", "error")
-            return
-
-        with Session(engine) as session:
-            inv = session.exec(select(Inventory).where(Inventory.product_id == p_id)).first()
-            if not inv:
-                self.notify("Error", f"Inventory record for {p_id} not found.", "error")
-                return
-
-            curr = inv.current_stock
-            if op in ["STOCK_IN", "RETURN", "PO_RECEIPT"]:
-                new_stock = curr + qty
-                txn_qty = qty
-            elif op in ["STOCK_OUT", "SALE_DEDUCTION"]:
-                if curr < qty:
-                    self.notify("Insufficient Stock", f"Stock is {curr}, requested reduction is {qty}.", "error")
-                    return
-                new_stock = curr - qty
-                txn_qty = -qty
-            else:  # MANUAL_ADJUSTMENT
-                new_stock = curr + qty
-                if new_stock < 0:
-                    self.notify("Invariant Error", "Adjustment would produce negative stock.", "error")
-                    return
-                txn_qty = qty
-
-            now_iso = datetime.utcnow().isoformat()
-            inv.current_stock = new_stock
-            inv.last_updated = now_iso
-
-            txn = InventoryTransaction(
-                transaction_id=f"TXN-{uuid.uuid4().hex[:8].upper()}",
-                product_id=p_id,
-                transaction_type=op,
-                quantity=txn_qty,
-                transaction_date=now_iso,
-                reason=reason,
-                notes=self.stock_op_notes,
-                user="Administrator",
-            )
-            session.add(txn)
-            session.commit()
 
         self.is_stock_modal_open = False
         self.refresh_all_data()
@@ -580,56 +576,14 @@ class AppState(rx.State):
         p_id = self.sale_form_product_id
         qty = int(self.sale_form_quantity)
 
-        if qty <= 0:
-            self.notify("Invalid Quantity", "Quantity sold must be greater than zero.", "error")
+        res = InventoryBackendService.record_sale(product_id=p_id, quantity=qty)
+        if not res["success"]:
+            self.notify("Sale Rejected", res["error"], "error")
             return
-
-        with Session(engine) as session:
-            prod = session.exec(select(Product).where(Product.product_id == p_id)).first()
-            inv = session.exec(select(Inventory).where(Inventory.product_id == p_id)).first()
-
-            if not prod or not inv:
-                self.notify("Error", "Product or Inventory not found.", "error")
-                return
-
-            if inv.current_stock < qty:
-                self.notify("Insufficient Inventory", f"Available stock is {inv.current_stock}, cannot sell {qty}.", "error")
-                return
-
-            total_amount = round(qty * prod.unit_price, 2)
-            sale_id = f"SAL-{uuid.uuid4().hex[:8].upper()}"
-            now_iso = datetime.utcnow().isoformat()
-
-            # Atomic transaction
-            inv.current_stock -= qty
-            inv.last_updated = now_iso
-
-            sale = Sale(
-                sale_id=sale_id,
-                product_id=p_id,
-                quantity_sold=qty,
-                unit_price=prod.unit_price,
-                total_amount=total_amount,
-                sale_date=now_iso,
-            )
-            session.add(sale)
-
-            txn = InventoryTransaction(
-                transaction_id=f"TXN-{sale_id}",
-                product_id=p_id,
-                transaction_type="SALE_DEDUCTION",
-                quantity=-qty,
-                transaction_date=now_iso,
-                reason=f"Customer Sale #{sale_id}",
-                notes=f"Sold {qty} units @ ${prod.unit_price:.2f}",
-                user="Cashier",
-            )
-            session.add(txn)
-            session.commit()
 
         self.is_sale_modal_open = False
         self.refresh_all_data()
-        self.notify("Sale Logged", f"Invoice #{sale_id} issued for ${total_amount:.2f}.", "success")
+        self.notify("Sale Logged", f"Invoice #{res['sale_id']} issued for ${res['total_amount']:.2f}.", "success")
 
     # ==========================================
     # DEMAND FORECASTING

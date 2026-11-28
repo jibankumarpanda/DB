@@ -123,6 +123,16 @@ class TestProductAndStockManagement(unittest.TestCase):
         self.assertTrue(res_adj["success"])
         self.assertEqual(res_adj["new_stock"], 50)
 
+        # Manual delta adjustment cannot produce negative stock
+        res_neg = InventoryBackendService.execute_stock_operation(
+            product_id="PRD-EL-01",
+            op_type="MANUAL_ADJUSTMENT",
+            quantity=-999,
+            reason="Invalid write-off",
+        )
+        self.assertFalse(res_neg["success"])
+        self.assertIn("negative stock", res_neg["error"])
+
     def test_3_2_1_4_low_stock_alert_identification(self):
         """FR-3.2.1.4: Checks current stock levels and identifies products below reorder level."""
         prods = InventoryBackendService.list_products()

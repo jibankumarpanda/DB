@@ -111,7 +111,63 @@ def reports_view() -> rx.Component:
                         width="100%",
                         size="2",
                     ),
-                    rx.fragment(),
+                    rx.cond(
+                        AppState.report_type == "DEMAND",
+                        rx.table.root(
+                            rx.table.header(
+                                rx.table.row(
+                                    rx.table.column_header_cell("Forecast ID"),
+                                    rx.table.column_header_cell("Product Name"),
+                                    rx.table.column_header_cell("Horizon"),
+                                    rx.table.column_header_cell("Predicted Demand", justify="end"),
+                                    rx.table.column_header_cell("Confidence", justify="end"),
+                                    rx.table.column_header_cell("Generated Date"),
+                                )
+                            ),
+                            rx.table.body(
+                                rx.foreach(
+                                    AppState.forecasts,
+                                    lambda f: rx.table.row(
+                                        rx.table.cell(rx.text(f["forecast_id"], font_family="monospace", font_weight="700", color=TEXT_PRIMARY, font_size="0.75rem")),
+                                        rx.table.cell(rx.text(f["product_name"], font_weight="500", color=TEXT_PRIMARY, font_size="0.75rem")),
+                                        rx.table.cell(rx.badge(f["forecast_period"], variant="outline", size="1")),
+                                        rx.table.cell(rx.text(f["predicted_demand"], " units", font_family="monospace", font_weight="700", color=GREEN, font_size="0.8125rem"), justify="end"),
+                                        rx.table.cell(rx.text(f["confidence_score"], "%", font_family="monospace", color=BLUE, font_size="0.75rem"), justify="end"),
+                                        rx.table.cell(rx.text(f["generated_at"], color=TEXT_MUTED, font_size="0.6875rem")),
+                                    ),
+                                )
+                            ),
+                            width="100%",
+                            size="2",
+                        ),
+                        rx.table.root(
+                            rx.table.header(
+                                rx.table.row(
+                                    rx.table.column_header_cell("PO Number"),
+                                    rx.table.column_header_cell("Supplier"),
+                                    rx.table.column_header_cell("Order Date"),
+                                    rx.table.column_header_cell("Expected Delivery"),
+                                    rx.table.column_header_cell("Total Amount", justify="end"),
+                                    rx.table.column_header_cell("Status"),
+                                )
+                            ),
+                            rx.table.body(
+                                rx.foreach(
+                                    AppState.purchase_orders,
+                                    lambda po: rx.table.row(
+                                        rx.table.cell(rx.text(po["po_id"], font_family="monospace", font_weight="700", color=TEXT_PRIMARY, font_size="0.75rem")),
+                                        rx.table.cell(rx.text(po["supplier_name"], font_weight="500", color=TEXT_PRIMARY, font_size="0.75rem")),
+                                        rx.table.cell(rx.text(po["order_date"], color=TEXT_MUTED, font_size="0.75rem")),
+                                        rx.table.cell(rx.text(po["expected_delivery"], color=TEXT_MUTED, font_size="0.75rem")),
+                                        rx.table.cell(rx.text("$", po["total_amount"], font_family="monospace", font_weight="700", color=TEXT_PRIMARY, font_size="0.8125rem"), justify="end"),
+                                        rx.table.cell(rx.badge(po["status"], size="1")),
+                                    ),
+                                )
+                            ),
+                            width="100%",
+                            size="2",
+                        ),
+                    ),
                 ),
             ),
             style=CARD_STYLE,

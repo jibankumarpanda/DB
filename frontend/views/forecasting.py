@@ -96,6 +96,29 @@ def forecasting_view() -> rx.Component:
             width="100%",
         ),
 
+        # Forecast Visualization Chart (SRS 3.2.2.3)
+        rx.box(
+            rx.vstack(
+                rx.text("Historical Sales vs. Predicted Demand", font_size="0.875rem", font_weight="700", color=TEXT_PRIMARY),
+                rx.recharts.bar_chart(
+                    rx.recharts.bar(data_key="Historical Sales", fill=BLUE, radius=[4, 4, 0, 0]),
+                    rx.recharts.bar(data_key="Predicted Demand", fill=GREEN, radius=[4, 4, 0, 0]),
+                    rx.recharts.x_axis(data_key="name", stroke=TEXT_MUTED),
+                    rx.recharts.y_axis(stroke=TEXT_MUTED),
+                    rx.recharts.cartesian_grid(stroke_dasharray="3 3", stroke=BORDER),
+                    rx.recharts.tooltip(),
+                    rx.recharts.legend(),
+                    data=AppState.forecast_chart_data,
+                    width="100%",
+                    height=260,
+                ),
+                spacing="3",
+                width="100%",
+            ),
+            style=CARD_STYLE,
+            width="100%",
+        ),
+
         # Forecast History Table
         rx.box(
             rx.vstack(

@@ -163,7 +163,7 @@ def products_view() -> rx.Component:
                 ),
                 rx.table.body(
                     rx.foreach(
-                        AppState.products,
+                        AppState.filtered_products,
                         lambda p: rx.table.row(
                             rx.table.cell(rx.text(p["product_id"], font_family="monospace", font_weight="700", color=TEXT_PRIMARY, font_size="0.75rem")),
                             rx.table.cell(rx.text(p["product_name"], font_weight="500", color=TEXT_PRIMARY, font_size="0.75rem", max_width="16rem", is_truncated=True)),
