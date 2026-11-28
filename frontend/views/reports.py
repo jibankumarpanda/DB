@@ -1,6 +1,6 @@
 import reflex as rx
-from inventory_db.state.state import AppState
-from ..styles import (
+from frontend.state import AppState
+from frontend.styles import (
     BG_CARD,
     BG_TABLE,
     BORDER,

@@ -6,10 +6,10 @@ Frontend: Component-driven dark UI matching project SRS specifications.
 """
 import reflex as rx
 
-from inventory_db.state.state import AppState
-from inventory_db.frontend.styles import BG_MAIN, TEXT_PRIMARY
-from inventory_db.frontend.layout import sidebar, header, toast_alert
-from inventory_db.frontend.views import (
+from frontend.state import AppState
+from frontend.styles import BG_MAIN, TEXT_PRIMARY
+from frontend.layout import sidebar, header, toast_alert
+from frontend.views import (
     dashboard_view,
     products_view,
     inventory_view,

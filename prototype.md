@@ -274,42 +274,41 @@ Per the `/ponytail` and `/ponytail-review` guidelines:
 
 In addition to the React/TypeScript frontend, the system is fully implemented in Python using **Reflex 0.9.5** and **SQLModel**, creating a clean two-tier architecture where backend logic, database tables, and state transactions are cleanly decoupled from the UI layer.
 
-### 8.1 Package Architecture
+### 8.1 Distinct Folder Architecture
 
 ```text
 shreayaDB/
-├── rxconfig.py                     # Reflex configuration (app_name, db_url)
-├── inventory.db                    # SQLite persistent relational database
-├── inventory_db/                   # Python application package
+├── rxconfig.py                     # Reflex configuration (app_name="frontend", db_url)
+├── inventory.db                    # SQLite persistent relational database (165 records)
+│
+├── backend/                        # ROOT BACKEND FOLDER (Decoupled from UI)
 │   ├── __init__.py
-│   ├── inventory_db.py             # Main Reflex entry point & routing
-│   ├── backend/                    # Dedicated Python Backend Layer
-│   │   ├── __init__.py
-│   │   ├── models.py               # SQLModel entity definitions (8 tables)
-│   │   ├── database.py             # Engine, seeder, schema introspection
-│   │   ├── seed_data.py            # Enterprise seed data tuples (165 records)
-│   │   ├── forecasting.py          # Moving-average forecasting engine
-│   │   └── reorder.py              # Priority & reorder calculation engine
-│   ├── state/                      # Reactive Application State Layer
-│   │   ├── __init__.py
-│   │   └── state.py                # AppState (CRUD, stock guards, transactions)
-│   └── frontend/                   # Component-Driven UI Layer
-│       ├── __init__.py
-│       ├── styles.py               # Enterprise Dark Theme constants
-│       ├── layout.py               # Sidebar, Header, Global Toast notifications
-│       └── views/                  # 11 Dedicated Functional Views
-│           ├── __init__.py
-│           ├── dashboard.py        # Module 1: Dashboard with 8 KPI cards & alerts
-│           ├── products.py         # Module 2: Products catalog & add modal
-│           ├── inventory.py        # Module 3: Active balances & stock operations
-│           ├── sales.py            # Module 4: Sales ledger & atomic billing
-│           ├── forecasting.py      # Module 5: Moving-average forecasting
-│           ├── reorder.py          # Module 6: Restock priority recommendations
-│           ├── purchase_orders.py  # Module 7: PO lifecycle & intake
-│           ├── suppliers.py        # Module 8: Supplier directory & CRUD
-│           ├── reports.py          # Module 9: Reports & print export
-│           ├── database_explorer.py# Module 10: Visual ERD & schema inspector
-│           └── settings.py         # Module 11: DB reset & system config
+│   ├── models.py                   # SQLModel entity definitions (8 normalized tables)
+│   ├── database.py                 # SQLite engine, session manager, seed loader, schema dictionary
+│   ├── seed_data.py                # Enterprise seed data tuples (22 products, 8 suppliers, etc.)
+│   ├── services.py                 # High-level backend business service facade
+│   ├── forecasting.py              # Mathematical moving-average demand calculation engine
+│   └── reorder.py                  # Priority scoring & reorder recommendation engine
+│
+└── frontend/                       # ROOT FRONTEND FOLDER (Reflex Full-Stack UI)
+    ├── __init__.py
+    ├── frontend.py                 # Main Reflex app entry point & route registration
+    ├── state.py                    # AppState: Stock guard invariants, transactions, PO lifecycle
+    ├── layout.py                   # Sidebar (11 modules + badges), Header (Search + User), Toast alerts
+    ├── styles.py                   # Enterprise Dark Theme constants (#090B0F, #0D1016, #151922)
+    └── views/                      # 11 Dedicated Functional Modules
+        ├── __init__.py
+        ├── dashboard.py            # Module 1: Dashboard with 8 KPI cards & alerts
+        ├── products.py             # Module 2: Products catalog & Add Product modal
+        ├── inventory.py            # Module 3: Active warehouse balances & Stock In/Out modal
+        ├── sales.py                # Module 4: Sales order ledger & atomic billing modal
+        ├── forecasting.py          # Module 5: Lookback window selector & forecast generator
+        ├── reorder.py              # Module 6: Restock priority recommendations (Critical/High/Normal)
+        ├── purchase_orders.py      # Module 7: Multi-status PO lifecycle (Draft -> Received)
+        ├── suppliers.py            # Module 8: Supplier directory & CRUD
+        ├── reports.py              # Module 9: 4 Tabular report formats with print stylesheet
+        ├── database_explorer.py    # Module 10: Visual ERD & SQLite Schema Inspector
+        └── settings.py             # Module 11: Database stats & one-click seed reset
 ```
 
 ### 8.2 Execution Instructions

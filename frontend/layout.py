@@ -1,5 +1,5 @@
 import reflex as rx
-from inventory_db.state.state import AppState
+from frontend.state import AppState
 from .styles import (
     BG_MAIN,
     BG_SIDEBAR,

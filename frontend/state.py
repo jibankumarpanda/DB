@@ -3,7 +3,7 @@ from datetime import datetime
 from typing import List, Dict, Any, Optional
 from sqlmodel import Session, select
 
-from ..backend.models import (
+from backend.models import (
     Product,
     Supplier,
     Inventory,
@@ -13,15 +13,15 @@ from ..backend.models import (
     PurchaseOrder,
     PurchaseOrderItem,
 )
-from ..backend.database import (
+from backend.database import (
     engine,
     init_db,
     reset_database,
     get_database_stats,
     get_table_schemas,
 )
-from ..backend.forecasting import compute_forecast
-from ..backend.reorder import compute_reorder_recommendations
+from backend.forecasting import compute_forecast
+from backend.reorder import compute_reorder_recommendations
 
 
 class AppState(rx.State):
