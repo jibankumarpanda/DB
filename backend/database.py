@@ -21,8 +21,8 @@ from .seed_data import (
     SEED_FORECASTS,
 )
 
-DB_PATH = "inventory.db"
-DATABASE_URL = f"sqlite:///{DB_PATH}"
+DB_PATH = os.getenv("DB_PATH", "inventory.db")
+DATABASE_URL = os.getenv("DATABASE_URL", f"sqlite:///{DB_PATH}")
 
 # shortcut: SQLite with check_same_thread=False is ideal for prototype and desktop load; upgrade to PostgreSQL with connection pooling when multi-user concurrent write throughput exceeds 50 req/s.
 engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False})

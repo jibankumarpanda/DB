@@ -1,6 +1,15 @@
-from typing import Optional
+from typing import Optional, List
 from datetime import datetime
 from sqlmodel import SQLModel, Field, Relationship
+
+PRODUCT_CATEGORIES: List[str] = [
+    "Electronics",
+    "Healthcare",
+    "Grocery",
+    "Clothing",
+    "Home & Kitchen",
+    "Office Supplies",
+]
 
 class Supplier(SQLModel, table=True):
     __tablename__ = "suppliers"

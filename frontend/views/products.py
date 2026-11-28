@@ -1,4 +1,5 @@
 import reflex as rx
+from backend.models import PRODUCT_CATEGORIES
 from frontend.state import AppState
 from frontend.styles import (
     BG_CARD,
@@ -49,7 +50,7 @@ def add_product_modal() -> rx.Component:
                 rx.grid(
                     rx.vstack(
                         rx.text("Category", font_size="0.75rem", color=TEXT_MUTED),
-                        rx.select(["Electronics", "Healthcare", "Grocery", "Clothing", "Home & Kitchen", "Office Supplies"], value=AppState.form_category, on_change=AppState.set_form_category, style=INPUT_STYLE, width="100%"),
+                        rx.select(PRODUCT_CATEGORIES, value=AppState.form_category, on_change=AppState.set_form_category, style=INPUT_STYLE, width="100%"),
                         spacing="1",
                         align="start",
                     ),
@@ -130,10 +131,10 @@ def products_view() -> rx.Component:
 
         # Filter and Search
         rx.hstack(
-            rx.text(f"Showing {AppState.total_products_count} catalog items", font_size="0.75rem", color=TEXT_MUTED, font_family="monospace"),
+            rx.text("Showing ", AppState.total_products_count, " catalog items", font_size="0.75rem", color=TEXT_MUTED, font_family="monospace"),
             rx.spacer(),
             rx.select(
-                ["ALL", "Electronics", "Healthcare", "Grocery", "Clothing", "Home & Kitchen", "Office Supplies"],
+                ["ALL"] + PRODUCT_CATEGORIES,
                 value=AppState.product_category_filter,
                 on_change=AppState.set_product_category_filter,
                 style=INPUT_STYLE,

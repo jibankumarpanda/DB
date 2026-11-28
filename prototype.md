@@ -315,11 +315,18 @@ shreayaDB/
 
 - **Run Python Reflex Application:**
   ```powershell
-  # 1. Install dependencies:
-  pip install -r requirements.txt
+  # One-click startup:
+  .\run.bat
 
-  # 2. Start the full-stack application:
+  # Or manually:
+  pip install -r requirements.txt
   reflex run
   # Accessible at: http://localhost:3000 (Backend API on http://localhost:8000)
+  ```
+
+- **Run SRS Requirements Automated Test Suite:**
+  ```powershell
+  python -m unittest tests/test_srs_requirements.py -v
+  # Executes 14 functional and non-functional test cases against SQLite
   ```
 

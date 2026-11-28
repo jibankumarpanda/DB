@@ -280,6 +280,7 @@ class AppState(rx.State):
             invs = session.exec(select(Inventory)).all()
             sales_rows = session.exec(select(Sale).order_by(Sale.sale_date.desc())).all()
             txns = session.exec(select(InventoryTransaction).order_by(InventoryTransaction.transaction_date.desc())).all()
+            recent_txn_rows = session.exec(select(InventoryTransaction).order_by(InventoryTransaction.transaction_date.desc()).limit(6)).all()
             pos = session.exec(select(PurchaseOrder).order_by(PurchaseOrder.order_date.desc())).all()
             pois = session.exec(select(PurchaseOrderItem)).all()
             fcs = session.exec(select(Forecast).order_by(Forecast.generated_at.desc())).all()
@@ -366,6 +367,22 @@ class AppState(rx.State):
                 for t in txns
             ]
 
+            # Direct database-level LIMIT 6 query for dashboard ledger
+            self.recent_transactions = [
+                {
+                    "transaction_id": t.transaction_id,
+                    "product_id": t.product_id,
+                    "product_name": next((p.product_name for p in prods if p.product_id == t.product_id), t.product_id),
+                    "transaction_type": t.transaction_type,
+                    "quantity": t.quantity,
+                    "transaction_date": t.transaction_date,
+                    "reason": t.reason,
+                    "notes": t.notes or "",
+                    "user": t.user,
+                }
+                for t in recent_txn_rows
+            ]
+
             self.purchase_orders = [
                 {
                     "po_id": po.po_id,
@@ -420,7 +437,6 @@ class AppState(rx.State):
             self.critical_stock_count = sum(1 for p in self.products if p["status"] in ["CRITICAL", "OUT_OF_STOCK"])
             self.pending_pos_count = sum(1 for po in self.purchase_orders if po["status"] in ["Pending", "Draft"])
             self.total_forecast_units = sum(f["predicted_demand"] for f in self.forecasts)
-            self.recent_transactions = self.transactions[:6]
             self.recent_recommendations = self.recommendations[:4]
 
     # ==========================================

@@ -17,12 +17,19 @@ from frontend.styles import (
 )
 
 
-def kpi_card(title: str, value: rx.Var[Any], subtitle: str, icon_tag: str, icon_color: str) -> rx.Component:
+def kpi_card(title: str, value: Any, subtitle: str, icon_tag: str, icon_color: str, prefix: str = "", suffix: str = "") -> rx.Component:
+    val_display = rx.hstack(
+        rx.text(prefix, font_size="1.35rem", font_weight="700", color=TEXT_PRIMARY, font_family="monospace") if prefix else rx.fragment(),
+        rx.text(value, font_size="1.35rem", font_weight="700", color=TEXT_PRIMARY, font_family="monospace"),
+        rx.text(suffix, font_size="1.35rem", font_weight="700", color=TEXT_PRIMARY, font_family="monospace") if suffix else rx.fragment(),
+        spacing="0",
+        align="baseline",
+    )
     return rx.box(
         rx.hstack(
             rx.vstack(
                 rx.text(title, font_size="0.75rem", color=TEXT_MUTED),
-                rx.text(value, font_size="1.35rem", font_weight="700", color=TEXT_PRIMARY, font_family="monospace"),
+                val_display,
                 rx.text(subtitle, font_size="0.6875rem", color=TEXT_MUTED),
                 spacing="1",
                 align="start",
@@ -71,12 +78,12 @@ def dashboard_view() -> rx.Component:
         rx.grid(
             kpi_card("Total Catalog Products", AppState.total_products_count, "Across 6 active categories", "package", BLUE),
             kpi_card("Active Stock Units", AppState.total_stock_units, "Warehouse balance", "boxes", GREEN),
-            kpi_card("Inventory Valuation", f"${AppState.inventory_valuation}", "Cost basis", "dollar-sign", GREEN),
-            kpi_card("Total Sales Revenue", f"${AppState.total_sales_revenue}", "Logged revenue", "trending-up", BLUE),
+            kpi_card("Inventory Valuation", AppState.inventory_valuation, "Cost basis", "dollar-sign", GREEN, prefix="$"),
+            kpi_card("Total Sales Revenue", AppState.total_sales_revenue, "Logged revenue", "trending-up", BLUE, prefix="$"),
             kpi_card("Low Stock Items", AppState.low_stock_count, "Approaching threshold", "triangle_alert", AMBER),
             kpi_card("Critical Deficits", AppState.critical_stock_count, "Below reorder level", "triangle_alert", RED),
             kpi_card("Pending POs", AppState.pending_pos_count, "Awaiting receipt", "shopping-bag", BLUE),
-            kpi_card("Forecasted Demand", f"{AppState.total_forecast_units} units", "30-day projection", "line-chart", GREEN),
+            kpi_card("Forecasted Demand", AppState.total_forecast_units, "30-day projection", "line-chart", GREEN, suffix=" units"),
             columns="4",
             spacing="3",
             width="100%",
