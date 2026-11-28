@@ -429,8 +429,11 @@ class DatabaseService {
     notes?: string,
     user: string = 'Administrator'
   ): { success: boolean; error?: string } {
-    if (quantity <= 0) {
+    if (type !== 'MANUAL_ADJUSTMENT' && quantity <= 0) {
       return { success: false, error: 'Transaction quantity must be greater than zero.' };
+    }
+    if (type === 'MANUAL_ADJUSTMENT' && quantity === 0) {
+      return { success: false, error: 'Adjustment quantity cannot be zero.' };
     }
 
     const inv = this.inventory.find((i) => i.product_id === productId);

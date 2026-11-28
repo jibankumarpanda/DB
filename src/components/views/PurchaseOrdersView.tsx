@@ -28,6 +28,21 @@ export const PurchaseOrdersView: React.FC<PurchaseOrdersViewProps> = ({ onShowTo
   const [selectedPO, setSelectedPO] = useState<PurchaseOrder | null>(null);
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
 
+  // Synchronize prefill state when receiving product from reorder recommendation
+  React.useEffect(() => {
+    if (prefill) {
+      setFormSupplierId(prefill.supplierId);
+      setOrderItems([
+        {
+          productId: prefill.productId,
+          quantity: prefill.quantity,
+          unitPrice: products.find((p) => p.product_id === prefill.productId)?.unit_price || 20,
+        },
+      ]);
+      setIsCreateModalOpen(true);
+    }
+  }, [prefill]);
+
   // Form State
   const suppliers = db.getSuppliers();
   const products = db.getProducts();

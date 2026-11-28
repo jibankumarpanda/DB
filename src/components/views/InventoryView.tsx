@@ -65,8 +65,12 @@ export const InventoryView: React.FC<InventoryViewProps> = ({ onShowToast, openO
       setFormError('Please select a product.');
       return;
     }
-    if (opQuantity <= 0) {
+    if (opType !== 'MANUAL_ADJUSTMENT' && opQuantity <= 0) {
       setFormError('Transaction quantity must be greater than zero.');
+      return;
+    }
+    if (opType === 'MANUAL_ADJUSTMENT' && opQuantity === 0) {
+      setFormError('Adjustment quantity cannot be zero.');
       return;
     }
     if (!opReason.trim()) {

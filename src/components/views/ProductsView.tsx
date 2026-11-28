@@ -41,6 +41,12 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ onShowToast, initial
 
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
 
+  // Synchronize global search when prop changes
+  React.useEffect(() => {
+    setSearchQuery(initialSearchQuery);
+    setCurrentPage(1);
+  }, [initialSearchQuery]);
+
   // Form states
   const [formData, setFormData] = useState({
     product_id: '',
