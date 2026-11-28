@@ -1,0 +1,4 @@
+# Inventory Forecasting Database - Python Dependencies
+reflex>=0.9.5
+sqlmodel>=0.0.14
+sqlalchemy>=2.0.0
