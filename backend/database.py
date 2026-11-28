@@ -52,8 +52,9 @@ def seed_database(session: Session):
     # 2. Products and Inventory
     now_iso = datetime.utcnow().isoformat()
     for p_data in SEED_PRODUCTS:
-        stock = p_data.pop("stock", 0)
-        prod = Product(**p_data, created_at=now_iso, updated_at=now_iso)
+        p_copy = dict(p_data)
+        stock = p_copy.pop("stock", 0)
+        prod = Product(**p_copy, created_at=now_iso, updated_at=now_iso)
         session.add(prod)
 
         inv = Inventory(
@@ -98,8 +99,9 @@ def seed_database(session: Session):
 
     # 4. Purchase Orders & Items
     for po_data in SEED_PURCHASE_ORDERS:
-        items = po_data.pop("items", [])
-        po = PurchaseOrder(**po_data)
+        po_copy = dict(po_data)
+        items = po_copy.pop("items", [])
+        po = PurchaseOrder(**po_copy)
         session.add(po)
         session.commit()
 

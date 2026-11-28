@@ -1,4 +1,5 @@
 """Backend service layer providing high-level business operations and transactional APIs."""
+import uuid
 from datetime import datetime
 from typing import List, Dict, Any, Optional
 from sqlmodel import Session, select
@@ -105,7 +106,7 @@ class InventoryBackendService:
             session.add(inv)
 
             txn = InventoryTransaction(
-                transaction_id=f"TXN-{int(datetime.now().timestamp() * 1000) % 1000000:06d}",
+                transaction_id=f"TXN-{uuid.uuid4().hex[:8].upper()}",
                 product_id=product_id,
                 transaction_type=op_type,
                 quantity=delta_qty,
@@ -145,7 +146,7 @@ class InventoryBackendService:
 
             total_amt = round(prod.unit_price * quantity, 2)
             sale = Sale(
-                sale_id=f"SL-{int(datetime.now().timestamp() * 1000) % 1000000:06d}",
+                sale_id=f"SL-{uuid.uuid4().hex[:8].upper()}",
                 product_id=product_id,
                 quantity_sold=quantity,
                 unit_price=prod.unit_price,
@@ -155,7 +156,7 @@ class InventoryBackendService:
             session.add(sale)
 
             txn = InventoryTransaction(
-                transaction_id=f"TXN-{int(datetime.now().timestamp() * 1000) % 1000000:06d}",
+                transaction_id=f"TXN-{uuid.uuid4().hex[:8].upper()}",
                 product_id=product_id,
                 transaction_type="STOCK_OUT",
                 quantity=-quantity,

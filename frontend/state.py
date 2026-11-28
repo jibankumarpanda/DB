@@ -1,4 +1,5 @@
 import reflex as rx
+import uuid
 from datetime import datetime
 from typing import List, Dict, Any, Optional
 from sqlmodel import Session, select
@@ -461,7 +462,7 @@ class AppState(rx.State):
 
             if int(self.form_initial_stock) > 0:
                 txn = InventoryTransaction(
-                    transaction_id=f"TXN-{int(datetime.utcnow().timestamp()) % 100000}",
+                    transaction_id=f"TXN-{uuid.uuid4().hex[:8].upper()}",
                     product_id=p_id,
                     transaction_type="STOCK_IN",
                     quantity=int(self.form_initial_stock),
@@ -540,7 +541,7 @@ class AppState(rx.State):
             inv.last_updated = now_iso
 
             txn = InventoryTransaction(
-                transaction_id=f"TXN-{int(datetime.utcnow().timestamp()) % 100000}",
+                transaction_id=f"TXN-{uuid.uuid4().hex[:8].upper()}",
                 product_id=p_id,
                 transaction_type=op,
                 quantity=txn_qty,
@@ -580,7 +581,7 @@ class AppState(rx.State):
                 return
 
             total_amount = round(qty * prod.unit_price, 2)
-            sale_id = f"SAL-{int(datetime.utcnow().timestamp()) % 100000}"
+            sale_id = f"SAL-{uuid.uuid4().hex[:8].upper()}"
             now_iso = datetime.utcnow().isoformat()
 
             # Atomic transaction
@@ -640,7 +641,7 @@ class AppState(rx.State):
 
             qty = int(self.po_item_quantity)
             subtotal = round(qty * prod.unit_price, 2)
-            po_id = f"PO-2026-{int(datetime.utcnow().timestamp()) % 1000}"
+            po_id = f"PO-2026-{uuid.uuid4().hex[:6].upper()}"
 
             po = PurchaseOrder(
                 po_id=po_id,
@@ -694,7 +695,7 @@ class AppState(rx.State):
                         inv.last_updated = now_iso
 
                     txn = InventoryTransaction(
-                        transaction_id=f"TXN-PO-{int(datetime.utcnow().timestamp()) % 100000}",
+                        transaction_id=f"TXN-PO-{uuid.uuid4().hex[:8].upper()}",
                         product_id=item.product_id,
                         transaction_type="PO_RECEIPT",
                         quantity=item.quantity,

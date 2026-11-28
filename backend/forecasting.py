@@ -1,12 +1,20 @@
 import math
+import uuid
 from datetime import datetime, timedelta
 from typing import Dict, Any, Optional
 from sqlmodel import Session, select
 from .models import Sale, Product, Inventory, Forecast
 from .database import engine
 
-def compute_forecast(product_id: str, period: str = "30_DAYS", lookback_days: int = 30) -> Dict[str, Any]:
+def compute_forecast(
+    product_id: str,
+    period: str = "30_DAYS",
+    lookback_days: int = 30,
+    forecast_period: Optional[str] = None,
+) -> Dict[str, Any]:
     """Generates transparent moving-average demand forecast using SQLite records."""
+    if forecast_period is not None:
+        period = forecast_period
     horizon_map = {
         "7_DAYS": 7,
         "30_DAYS": 30,
@@ -45,7 +53,7 @@ def compute_forecast(product_id: str, period: str = "30_DAYS", lookback_days: in
         frequency_ratio = min(1.0, days_with_sales / min(lookback_days, 14))
         confidence_score = round(80.0 + frequency_ratio * 18.0, 1)
 
-        forecast_id = f"FC-{int(datetime.utcnow().timestamp()) % 100000}"
+        forecast_id = f"FC-{uuid.uuid4().hex[:8].upper()}"
         now_iso = datetime.utcnow().isoformat()
 
         forecast_row = Forecast(
