@@ -2,8 +2,8 @@
 
 **Project Title:** Inventory Forecasting Database  
 **Author / Academic Attribution:** Shreya Sinha, Techno Main Salt Lake (Approved Version 1.1, 27/11/2026)  
-**Target Environment:** Modern Web (React + TypeScript + Tailwind CSS + Lucide Icons + Recharts)  
-**Persistence Architecture:** Relational Client-side In-Memory Engine with LocalStorage synchronization & transaction management  
+**Target Environment:** Full-Stack Python Web (Reflex + SQLModel + SQLite)  
+**Persistence Architecture:** Relational SQLite Database Engine with SQLModel ORM, transactional concurrency management & mathematical moving-average forecasting  
 
 ---
 
@@ -313,16 +313,13 @@ shreayaDB/
 
 ### 8.2 Execution Instructions
 
-- **Run Python Reflex Prototype:**
+- **Run Python Reflex Application:**
   ```powershell
-  # From project root:
+  # 1. Install dependencies:
+  pip install -r requirements.txt
+
+  # 2. Start the full-stack application:
   reflex run
   # Accessible at: http://localhost:3000 (Backend API on http://localhost:8000)
-  ```
-
-- **Run React / TypeScript Prototype:**
-  ```powershell
-  npm run dev
-  # Accessible at: http://localhost:5173
   ```
 
